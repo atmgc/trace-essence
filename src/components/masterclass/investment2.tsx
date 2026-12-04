@@ -4,6 +4,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { DecorativeDivider } from "./features";
+import { COHORTS, UPCOMING_COHORTS_ID } from "./cohorts";
+
+// Calendly pre-selects a day when given ?month=YYYY-MM&date=YYYY-MM-DD
+const withCalendlyDate = (url: string, date: string) =>
+  `${url}?month=${date.slice(0, 7)}&date=${date}`;
 
 export default function Investment() {
   const EARLY_BIRD_LINK =
@@ -21,6 +26,20 @@ export default function Investment() {
   const [checkoutLink, setCheckoutLink] = useState(EARLY_BIRD_LINK);
   const [isExpired, setIsExpired] = useState(false);
 
+  // Hide cohorts that have already started (checked in the browser so the
+  // list stays current without a rebuild).
+  const [upcoming, setUpcoming] = useState(COHORTS);
+  const [selectedId, setSelectedId] = useState(COHORTS[0].id);
+  const selectedCohort =
+    upcoming.find((c) => c.id === selectedId) ?? upcoming[0];
+
+  useEffect(() => {
+    const now = new Date();
+    const future = COHORTS.filter((c) => new Date(c.startsAt) > now);
+    setUpcoming(future);
+    if (future.length) setSelectedId(future[0].id);
+  }, []);
+
   useEffect(() => {
     // Deadline: October 3, 2026 at 11:59 PM CDT
     const deadline = new Date("2027-10-03T23:59:59-05:00");
@@ -29,13 +48,16 @@ export default function Investment() {
 
     setIsExpired(expired);
 
-    // Dynamic link generation based on deadline and selected region
+    // Dynamic link generation based on deadline, region and chosen cohort
     if (region === "global") {
-      setCheckoutLink(expired ? REGULAR_LINK : EARLY_BIRD_LINK);
+      const base = expired ? REGULAR_LINK : EARLY_BIRD_LINK;
+      setCheckoutLink(
+        selectedCohort ? withCalendlyDate(base, selectedCohort.date) : base,
+      );
     } else {
       setCheckoutLink(expired ? PAYSTACK_REGULAR : PAYSTACK_EARLY_BIRD);
     }
-  }, [region]);
+  }, [region, selectedCohort]);
 
   return (
     <section className="w-full flex flex-col font-sans">
@@ -149,14 +171,59 @@ export default function Investment() {
 
           <div className="w-12 h-[1px] bg-[#B38D56] mb-6"></div>
 
-          <p className="text-[#B38D56] text-sm md:text-base font-medium tracking-[0.15em] uppercase mb-3 drop-shadow-md">
-            Saturday, January 16, 2027
-          </p>
+          {/* Upcoming Cohorts */}
+          <div
+            id={UPCOMING_COHORTS_ID}
+            className="w-full flex flex-col items-center mb-10 scroll-mt-[110px]"
+          >
+            <h4 className="text-[#B38D56] text-sm md:text-base font-medium tracking-[0.2em] uppercase mb-2 drop-shadow-md">
+              Upcoming Cohorts
+            </h4>
+            <p className="text-white/60 text-xs uppercase tracking-widest mb-5">
+              Choose your date &middot; All sessions 10:00 AM Central Time
+            </p>
 
-          <p className="text-white text-xs md:text-sm tracking-[0.15em] uppercase mb-8 drop-shadow-md">
-            10:00 AM CDT <span className="mx-3 text-white/50">|</span> 4:00 PM
-            WAT
-          </p>
+            <div
+              role="radiogroup"
+              aria-label="Choose a cohort"
+              className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full"
+            >
+              {upcoming.map((cohort) => {
+                const selected = cohort.id === selectedCohort?.id;
+                return (
+                  <button
+                    key={cohort.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setSelectedId(cohort.id)}
+                    className={`flex flex-col items-center px-4 py-4 rounded border text-center transition-all duration-300 hover:cursor-pointer ${
+                      selected
+                        ? "border-[#B38D56] bg-[#B38D56]/20 shadow-lg"
+                        : "border-white/20 bg-[#1A1835]/50 hover:border-[#B38D56]/60"
+                    }`}
+                  >
+                    <span className="text-[#B38D56] text-[11px] font-bold tracking-[0.2em] uppercase mb-1">
+                      {cohort.name}
+                    </span>
+                    <span className="text-white text-sm md:text-[15px] font-medium tracking-wide mb-1">
+                      {cohort.displayDate}
+                    </span>
+                    <span className="text-white/80 text-xs tracking-[0.1em] uppercase">
+                      {cohort.centralTime}
+                      <span className="mx-2 text-white/40">|</span>
+                      {cohort.watTime}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="text-white/80 text-sm font-serif italic mt-5 max-w-md leading-relaxed">
+              More cohorts to be announced. Choose a cohort that works for you
+              and reserve your spot. Early bird pricing is available.
+            </p>
+          </div>
 
           {/* Region Selector Tabs */}
           <div className="flex flex-col items-center mb-6 w-full max-w-sm">
@@ -188,6 +255,15 @@ export default function Investment() {
               </button>
             </div>
           </div>
+
+          {selectedCohort && (
+            <p className="text-white/70 text-xs uppercase tracking-widest mb-4">
+              Registering for{" "}
+              <span className="text-[#B38D56] font-semibold">
+                {selectedCohort.name} &middot; {selectedCohort.displayDate}
+              </span>
+            </p>
+          )}
 
           {/* Dynamic Registration Button */}
           <Link
