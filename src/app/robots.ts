@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: '/private/',
     },
-    sitemap: 'https://trace-essence.com/sitemap.xml',
+    sitemap: 'https://www.trace-essence.com/sitemap.xml',
   };
 }
