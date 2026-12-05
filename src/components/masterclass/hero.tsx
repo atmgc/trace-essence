@@ -1,8 +1,9 @@
 "use client";
 import Image from "next/image";
-import { ArrowRight, Sparkle } from "lucide-react";
+import { ArrowRight, CalendarDays, Sparkle } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { UPCOMING_COHORTS_ID } from "./cohorts";
 
 export default function Hero() {
   // 1. Define your links
@@ -70,18 +71,30 @@ export default function Hero() {
             next version of you without forcing, hustling. or shrinking back.
           </p>
 
-          {/* CTA Button */}
-          <Link
-            href={checkoutLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group bg-primary hover:bg-[#2A2752] text-white px-8 py-4 flex items-center transition-colors duration-300 hover:cursor-pointer w-fit"
-          >
-            <span className="text-sm font-medium tracking-widest uppercase mr-4">
-              Register Now
-            </span>
-            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-          </Link>
+          {/* CTA Buttons */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+            <Link
+              href={checkoutLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group bg-primary hover:bg-[#2A2752] text-white px-8 py-4 flex items-center transition-colors duration-300 hover:cursor-pointer w-fit"
+            >
+              <span className="text-sm font-medium tracking-widest uppercase mr-4">
+                Register Now
+              </span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+
+            <a
+              href={`#${UPCOMING_COHORTS_ID}`}
+              className="group flex items-center gap-2 text-[#B38D56] hover:text-[#9A7745] border-b border-[#B38D56]/50 hover:border-[#9A7745] pb-1 w-fit transition-colors duration-300"
+            >
+              <CalendarDays className="w-4 h-4" strokeWidth={1.5} />
+              <span className="text-sm font-medium tracking-widest uppercase">
+                View Upcoming Cohorts
+              </span>
+            </a>
+          </div>
         </div>
       </div>
 
