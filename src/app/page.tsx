@@ -14,6 +14,7 @@ import Nav from "@/components/shared/nav";
 export const metadata: Metadata = {
   title: "Online Identity Coaching & Spiritual Guidance | Trace Essence",
   description: "Rediscover who you are with online identity coaching, intuitive spiritual guidance, and practical tools for self-discovery. Explore sessions with Trace Essence.",
+  alternates: { canonical: "/" },
   openGraph: {
     images: ['/images/logo.png']
   }
