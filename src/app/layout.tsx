@@ -35,6 +35,7 @@ const euclid = localFont({
 });
 
 export const metadata: Metadata = {
+    metadataBase: new URL("https://www.trace-essence.com"),
   title:
     "Trace Essence - Transformational coaching experiences for clarity, confidence, and personal growth.",
   description:
@@ -69,11 +70,11 @@ export const metadata: Metadata = {
       "Trace Essence - Transformational coaching experiences for clarity, confidence, and personal growth.",
     description:
       "Transformational coaching experiences for clarity, confidence, and personal growth.",
-    url: "https://trace-essence.vercel.app",
+    url: "https://www.trace-essence.com",
     siteName: "Trace Essence",
     images: [
       {
-        url: "https://trace-essence.vercel.app/og-image.jpg",
+        url: "/images/logo.png",
         width: 1200,
         height: 630,
         alt: "Trace Essence",
